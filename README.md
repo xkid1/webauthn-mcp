@@ -4,6 +4,8 @@
 [![Tests](https://github.com/xkid1/webauthn-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/xkid1/webauthn-mcp/actions/workflows/test.yml)
 [![End-user tests](https://github.com/xkid1/webauthn-mcp/actions/workflows/e2e.yml/badge.svg)](https://github.com/xkid1/webauthn-mcp/actions/workflows/e2e.yml)
 [![CodeQL](https://github.com/xkid1/webauthn-mcp/actions/workflows/codeql.yml/badge.svg)](https://github.com/xkid1/webauthn-mcp/actions/workflows/codeql.yml)
+[![GHCR](https://img.shields.io/badge/ghcr.io-xkid1%2Fwebauthn--mcp-2496ED?logo=docker&logoColor=white)](https://github.com/xkid1/webauthn-mcp/pkgs/container/webauthn-mcp)
+[![crates.io](https://img.shields.io/crates/v/webauthn-mcp.svg)](https://crates.io/crates/webauthn-mcp)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/xkid1/webauthn-mcp/badge)](https://securityscorecards.dev/viewer/?uri=github.com/xkid1/webauthn-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![MSRV: 1.85](https://img.shields.io/badge/MSRV-1.85-blue?logo=rust)](Cargo.toml)
