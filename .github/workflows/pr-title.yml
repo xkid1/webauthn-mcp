@@ -1,0 +1,42 @@
+name: PR title
+
+# The PR title becomes its entry in the generated release notes (and the commit
+# message, if squash-merged). Enforce Conventional Commits, e.g.
+# `fix(relying-party): reject a signature counter regression`
+# (common scopes: mcp, relying-party, android, cbor, cose, attestation, crypto,
+# asn1, types, utils, tests, docker, ci, deps).
+
+on:
+  pull_request_target:
+    types:
+      - opened
+      - edited
+      - reopened
+      - synchronize
+
+permissions: {}
+
+jobs:
+  lint-title:
+    name: PR title
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      # Reads the title only; no checkout, so pull_request_target is safe here.
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          types: |
+            feat
+            fix
+            perf
+            refactor
+            docs
+            test
+            build
+            ci
+            chore
+            revert
+          requireScope: false

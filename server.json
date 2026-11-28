@@ -1,0 +1,52 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.xkid1/webauthn-mcp",
+  "title": "WebAuthn / Passkeys Relying Party",
+  "description": "Passkey relying party: create and verify registration and sign-in, inspect data, manage credentials",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/xkid1/webauthn-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/xkid1/webauthn-mcp:0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--mount",
+          "value": "type=volume,src=webauthn-mcp-data,dst=/data",
+          "description": "Named volume for /data, where the image keeps its credential store (WEBAUTHN_CREDENTIALS_FILE=/data/credentials.json), so registered passkeys and the revocation list survive container restarts.",
+          "isRequired": true
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "WEBAUTHN_RP_ID",
+          "description": "Relying party ID: the registrable domain passkeys are scoped to, e.g. example.com (no scheme, port or path).",
+          "isRequired": true,
+          "format": "string",
+          "placeholder": "example.com"
+        },
+        {
+          "name": "WEBAUTHN_RP_NAME",
+          "description": "Relying party display name shown by authenticators, e.g. Example Inc.",
+          "isRequired": true,
+          "format": "string",
+          "placeholder": "Example Inc."
+        },
+        {
+          "name": "WEBAUTHN_ORIGINS",
+          "description": "Comma-separated list of allowed origins, e.g. https://example.com,https://login.example.com (Android apps: android:apk-key-hash:...).",
+          "isRequired": true,
+          "format": "string",
+          "placeholder": "https://example.com"
+        }
+      ]
+    }
+  ]
+}

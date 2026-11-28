@@ -1,0 +1,89 @@
+# Labels pull requests from the files they change (workflows/pr-labeler.yml). The
+# labels also group the generated release notes (release.yml). Labels that are not
+# path-based are applied by Dependabot or by hand, and the labeler never removes them:
+# `security` (maintainers, for security fixes), `skip-changelog`, and `dependencies`
+# on Dependabot PRs.
+
+# MCP server: protocol, dispatcher, tools, resources, transport, entry point, registry manifest.
+'mcp':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/apps/mcp/**'
+          - 'src/main.rs'
+          - 'server.json'
+          - 'examples/**'
+
+# Relying party: config, ceremonies, stores.
+'relying-party':
+  - changed-files:
+      - any-glob-to-any-file: 'src/apps/server_side/**'
+
+'android':
+  - changed-files:
+      - any-glob-to-any-file: 'src/apps/android/**'
+
+# Wire-format parsers: CBOR, COSE, authenticatorData, clientDataJSON.
+'protocol':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/libs/cbor/**'
+          - 'src/libs/cose/**'
+          - 'src/libs/client_data/**'
+          - 'src/libs/authenticator_data/**'
+
+# Attestation formats, certificate parsing and signature verification.
+'attestation':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/libs/attestation/**'
+          - 'src/libs/asn1/**'
+          - 'src/libs/crypto/**'
+
+'types':
+  - changed-files:
+      - any-glob-to-any-file: 'src/types/**'
+
+'utils':
+  - changed-files:
+      - any-glob-to-any-file: 'src/utils/**'
+
+'tests':
+  - changed-files:
+      - any-glob-to-any-file: 'tests/**'
+
+# Markdown and LICENSE, except CHANGELOG.md: every feature PR edits it, and that must not
+# push a code change into the Documentation release-notes section.
+'docs':
+  - changed-files:
+      - all-globs-to-any-file:
+          - '**/*.md'
+          - '!CHANGELOG.md'
+      - any-glob-to-any-file: 'LICENSE'
+
+'ci':
+  - changed-files:
+      - any-glob-to-any-file: '.github/**'
+
+'docker':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'Dockerfile'
+          - '.dockerignore'
+
+# Lockfile and supply-chain policy. Dependabot labels its own PRs `dependencies`, so a
+# hand-made Cargo.toml edit is not mislabelled.
+'dependencies':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'Cargo.lock'
+          - 'deny.toml'
+
+'tooling':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'rust-toolchain.toml'
+          - 'rustfmt.toml'
+          - 'clippy.toml'
+          - '.editorconfig'
+          - '.gitignore'
+          - 'Cargo.toml'

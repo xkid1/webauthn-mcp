@@ -1,0 +1,45 @@
+# Groups the auto-generated release notes (`gh release create --generate-notes`
+# in workflows/publish.yml) by the labels that labeler.yml and Dependabot apply.
+# A PR goes in the first category whose labels it matches.
+changelog:
+  exclude:
+    labels:
+      - skip-changelog
+  categories:
+    - title: Security
+      labels:
+        - security
+    - title: Dependencies
+      labels:
+        - dependencies
+    - title: MCP server
+      labels:
+        - mcp
+    - title: Relying party
+      labels:
+        - relying-party
+    - title: Android
+      labels:
+        - android
+    - title: Protocol parsing and attestation
+      labels:
+        - protocol
+        - attestation
+    - title: Types and utilities
+      labels:
+        - types
+        - utils
+    - title: Documentation
+      labels:
+        - docs
+    - title: Tests
+      labels:
+        - tests
+    - title: CI, Docker and tooling
+      labels:
+        - ci
+        - docker
+        - tooling
+    - title: Other changes
+      labels:
+        - '*'

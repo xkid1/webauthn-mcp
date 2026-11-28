@@ -1,0 +1,34 @@
+name: Dependency review
+
+# Blocks pull requests that add or upgrade to a crate version with a known
+# vulnerability. Runs on the Cargo.lock diff, so it also covers transitive crates.
+# Complements cargo-deny in ci.yml (licences, sources, bans, RustSec). Needs the
+# dependency graph enabled (Settings -> Code security).
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # post the summary comment when the check fails
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: moderate
+          comment-summary-in-pr: on-failure
+          show-openssf-scorecard: true
+          # To accept an advisory after review, add `allow-ghsas: GHSA-xxxx-xxxx-xxxx`
+          # here with a comment giving the reason and the removal condition.

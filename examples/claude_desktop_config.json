@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "webauthn": {
+      "command": "webauthn-mcp",
+      "args": ["--config", "/absolute/path/to/webauthn.config.json"],
+      "env": {
+        "WEBAUTHN_CREDENTIALS_FILE": "/absolute/path/to/webauthn-credentials.json"
+      }
+    }
+  }
+}

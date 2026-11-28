@@ -1,0 +1,57 @@
+name: CodeQL
+
+# Static analysis for security vulnerabilities and code-quality issues.
+# Results appear under Security -> Code scanning, and as annotations on pull requests.
+# Needs "CodeQL default setup" to be OFF in Settings -> Code security (it conflicts
+# with this advanced setup).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Weekly, so new CodeQL queries also run against unchanged code.
+    - cron: '27 3 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # upload results to code scanning
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The crate: src/ and tests/. Rust analysis runs without a build (build-mode none).
+          - language: rust
+            build-mode: none
+          # The workflows themselves (e.g. script injection, excessive permissions).
+          - language: actions
+            build-mode: none
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          # Security queries plus maintainability/correctness ("code quality") queries.
+          queries: security-and-quality
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:${{ matrix.language }}

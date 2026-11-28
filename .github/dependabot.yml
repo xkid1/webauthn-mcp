@@ -1,0 +1,67 @@
+version: 2
+updates:
+  # Every crate here is a runtime dependency (ring, serde, serde_json) of a
+  # security-sensitive crate, so these PRs are reviewed by a human and never
+  # auto-merged (see workflows/dependabot-auto-merge.yml). Cargo.lock is committed
+  # and CI builds with --locked, so only a merged Dependabot PR changes what ships.
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    # Wait after a release before proposing it, so compromised or quickly-yanked
+    # versions don't reach the repo. Security updates ignore the cooldown.
+    cooldown:
+      default-days: 5
+      semver-major-days: 14
+    commit-message:
+      prefix: 'build(deps)'
+    groups:
+      # Minor/patch updates land together; a major version gets its own PR so one
+      # breaking change doesn't block the rest.
+      cargo-minor-patch:
+        update-types: [minor, patch]
+
+  # Workflow actions are pinned to full commit SHAs with a `# vX.Y.Z` comment;
+  # Dependabot updates both the SHA and the comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 5
+    commit-message:
+      prefix: 'ci(deps)'
+    groups:
+      # Actions that build, sign or publish a release. Their updates are always reviewed by
+      # a human: dependabot-auto-merge.yml only merges the group below.
+      github-actions-release:
+        patterns:
+          - 'docker/*'
+          - 'actions/attest-build-provenance'
+          - 'rust-lang/crates-io-auth-action'
+          - 'actions/download-artifact'
+          - 'actions/upload-artifact'
+      # Everything else (checkout, labeler, CodeQL, ...), minor/patch only. This group name
+      # is what the auto-merge workflow checks, and a major bump never shares its PR.
+      github-actions-minor-patch:
+        patterns: ['*']
+        exclude-patterns:
+          - 'docker/*'
+          - 'actions/attest-build-provenance'
+          - 'rust-lang/crates-io-auth-action'
+          - 'actions/download-artifact'
+          - 'actions/upload-artifact'
+        update-types: [minor, patch]
+
+  # Base images in the Dockerfile (rust build stage, distroless runtime stage).
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 5
+    commit-message:
+      prefix: 'build(deps)'

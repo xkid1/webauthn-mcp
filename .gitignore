@@ -1,0 +1,7 @@
+/target
+*.log
+.DS_Store
+.env
+.env.*
+credentials.json
+*.credentials.json

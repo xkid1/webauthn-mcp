@@ -1,0 +1,40 @@
+name: Welcome first-time contributors
+
+# pull_request_target only to be able to comment on PRs from forks; no PR code is
+# checked out or run.
+
+on:
+  issues:
+    types:
+      - opened
+  pull_request_target:
+    types:
+      - opened
+
+permissions: {}
+
+jobs:
+  welcome:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      # v3 renamed the inputs to snake_case; repo_token defaults to github.token.
+      - name: Welcome first-time contributors
+        uses: actions/first-interaction@1c4688942c71f71d4f5502a26ea67c331730fa4d # v3.1.0
+        with:
+          issue_message: >-
+            Thanks for opening your first issue! A maintainer will take a look soon.
+            If it's a bug, the output of `webauthn-mcp --version`, the stable `ErrorCode`
+            from the tool result, your MCP client and its version, and a redacted
+            JSON-RPC request and response help us fix it faster. Please never paste
+            credentials, challenges, private keys, user handles or real user data.
+            Security problems belong in a private advisory (see SECURITY.md), not an issue.
+          pr_message: >-
+            Thanks for your first pull request! Please make sure `cargo fmt --all --check`,
+            `cargo clippy --all-targets --locked -- -D warnings` and `cargo test --locked`
+            pass locally, and that the PR title follows Conventional Commits (for example
+            `fix(relying-party): reject a signature counter regression`). Every new security
+            check needs a negative test, and new dependencies need maintainer approval first.
+            The pull request template lists the rest. A maintainer will review it soon.

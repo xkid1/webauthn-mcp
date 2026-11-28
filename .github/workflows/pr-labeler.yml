@@ -1,0 +1,30 @@
+name: Label pull requests
+
+# pull_request_target gives forks' PRs a token that can write labels. That is safe
+# here because the job never checks out or runs PR code: the labeler reads the
+# changed-file list from the API and its config from the base branch.
+
+on:
+  pull_request_target:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+
+permissions: {}
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write # create labels that don't exist yet
+      pull-requests: write
+    steps:
+      - name: Apply labels from changed paths
+        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        with:
+          configuration-path: .github/labeler.yml
+          # Keep labels that Dependabot or a maintainer set by hand.
+          sync-labels: false

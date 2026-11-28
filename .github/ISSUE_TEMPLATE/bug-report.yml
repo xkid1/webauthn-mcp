@@ -1,0 +1,156 @@
+name: Bug report
+description: Report a reproducible problem with the webauthn-mcp server or crate.
+title: '[Bug]: '
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem.
+
+        **Security issue?** (for example a response that verifies when it shouldn't, a replayable ceremony, a tool argument that bypasses validation, or anything that leaks secrets to stdout/stderr) Don't open a public issue. Report it privately instead; see [SECURITY.md](https://github.com/xkid1/webauthn-mcp/blob/main/SECURITY.md).
+
+        **Never paste secrets.** Redact credentials, private keys, tokens, `userHandle` values and real user data from every field below. Challenges, credential IDs and public keys from a *test* account are fine.
+
+        Please search [existing issues](https://github.com/xkid1/webauthn-mcp/issues?q=is%3Aissue) first.
+
+  - type: input
+    id: version
+    attributes:
+      label: webauthn-mcp version
+      description: Run `webauthn-mcp --version` (it prints to stderr), or `cargo pkgid webauthn-mcp` from source.
+      placeholder: webauthn-mcp 0.1.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: Install method
+      options:
+        - cargo install (crates.io)
+        - Release binary (GitHub Releases)
+        - Container image (ghcr.io)
+        - Built from source (git checkout)
+        - Used as a library (webauthn_mcp crate)
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and architecture
+      placeholder: Ubuntu 24.04 x86_64, macOS 15 arm64, Windows 11 x86_64, Docker on Linux arm64...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: client
+    attributes:
+      label: MCP client
+      options:
+        - Claude Desktop
+        - Claude Code
+        - MCP Inspector
+        - Other (name it below)
+        - None (driving the server over stdio by hand, or using the library)
+    validations:
+      required: true
+
+  - type: input
+    id: client-version
+    attributes:
+      label: MCP client version
+      description: And the name of the client if you chose "Other".
+      placeholder: Claude Code 2.1, Inspector 0.17...
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Tool or area
+      multiple: true
+      options:
+        - webauthn_generate_registration_options
+        - webauthn_verify_registration
+        - webauthn_generate_authentication_options
+        - webauthn_verify_authentication
+        - webauthn_inspect
+        - webauthn_list_credentials / webauthn_delete_credential
+        - webauthn_get_config / resources (webauthn://...)
+        - Android helpers (webauthn_android_origin, webauthn_build_asset_links)
+        - Configuration / WEBAUTHN_* environment variables
+        - Attestation (none, packed, fido-u2f, trust anchors)
+        - Credentials file / storage
+        - MCP protocol / stdio transport
+        - Installation / packaging / Docker image
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: error
+    attributes:
+      label: ErrorCode
+      description: The stable `ErrorCode` from the failing tool result (not the message text).
+      placeholder: ORIGIN_MISMATCH, INVALID_INPUT, ...
+
+  - type: textarea
+    id: config
+    attributes:
+      label: Configuration (redacted)
+      description: |
+        The config file and any `WEBAUTHN_*` variables: rpId, origins, userVerification,
+        attestation, supportedAlgorithms, counterPolicy, allowCallerCredentials.
+        Remove file paths to private keys and anything secret. Optional, but it speeds up
+        configuration-related reports. Paste JSON as-is; it is rendered as a code block.
+      render: json
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal JSON-RPC request and response
+      description: |
+        The smallest `tools/call` (or other) request that shows the problem and the
+        response you got, in fenced code blocks (```json). Redact credentials, user handles
+        and any real user data. Steps to reproduce in your own words are welcome too.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the full error and anything the server wrote to stderr (it never logs challenges, keys or signatures; check before pasting).
+    validations:
+      required: true
+
+  - type: input
+    id: authenticator
+    attributes:
+      label: Authenticator and platform
+      description: Leave empty if no real authenticator was involved (for example you only called `webauthn_inspect`).
+      placeholder: YubiKey 5 (USB), iCloud Keychain, Google Password Manager, Windows Hello, 1Password, Android Credential Manager...
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Other details
+      description: Browser or app that produced the credential, proxies, related origins, iframes, anything unusual.
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Checks
+      options:
+        - label: I removed credentials, tokens, private keys and user handles from everything above.
+          required: true
+        - label: This is not a security vulnerability (those go through SECURITY.md).
+          required: true

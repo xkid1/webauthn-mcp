@@ -1,0 +1,11 @@
+target
+.git
+.github
+tests
+*.md
+
+# Secrets and local state must never reach the build context.
+.env
+.env.*
+credentials.json
+*credentials.json

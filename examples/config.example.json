@@ -1,0 +1,18 @@
+{
+  "rpId": "example.com",
+  "rpName": "Example Inc.",
+  "origins": [
+    "https://example.com",
+    "https://login.example.com"
+  ],
+  "timeoutMs": 300000,
+  "userVerification": "preferred",
+  "attestation": "none",
+  "supportedAlgorithms": [-8, -7, -257],
+  "authenticatorSelection": { "residentKey": "preferred" },
+  "counterPolicy": "strict",
+  "credentialsFile": "./webauthn-credentials.json",
+  "allowCallerCredentials": false,
+  "existingUserEnrollment": "grant",
+  "allowExplicitChallenge": false
+}

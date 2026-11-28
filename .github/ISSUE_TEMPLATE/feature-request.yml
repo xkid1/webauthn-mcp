@@ -1,0 +1,66 @@
+name: Feature request
+description: Suggest an improvement or a new capability.
+title: '[Feature]: '
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The crate depends only on `ring`, `serde` and `serde_json`; CBOR, COSE, ASN.1 and the
+        MCP protocol are implemented in-crate, and new dependencies need maintainer approval.
+        Its security checks are never relaxed by default: a new option may *add* strictness or
+        offer an explicit opt-in, but can't weaken a default. Existing `ErrorCode` values are a
+        public contract, so changes add codes and never rename or remove them. Proposals that
+        fit within that are the easiest to accept.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - MCP tools (new tool or new tool argument)
+        - MCP resources or prompts
+        - Registration / authentication verification
+        - Credential store (persistence, revocation, listing)
+        - Android origins / assetlinks.json
+        - Attestation format or trust chains
+        - Extensions (credProps, prf, largeBlob, ...)
+        - Algorithms / COSE
+        - Configuration / WEBAUTHN_* variables
+        - Library API (webauthn_mcp crate)
+        - Packaging (binaries, Docker image, crates.io)
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What are you trying to do from your MCP client, and what stops you today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: The tool, argument or option you'd like, with a short example request/response. Use fenced code blocks, and link the spec section (WebAuthn L3, CTAP2, COSE, MCP) if relevant.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds you use today, or other servers and libraries that solve this.
+
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd be willing to open a pull request for this.

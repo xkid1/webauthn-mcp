@@ -1,0 +1,75 @@
+name: Detect code changes
+description: >-
+  Sets `code=false` when a pull request or push to main only touches documentation
+  and repository metadata from an explicit allow-list (root *.md files, LICENSE,
+  .github/*.md, issue templates, FUNDING.yml), so the Rust jobs can skip themselves.
+  Everything else counts as code, including src/, tests/, examples/ (the CI smoke test
+  reads examples/config.example.json), Cargo.*, Dockerfile, .dockerignore, server.json
+  and any workflow or action (so a workflow edit is validated by the workflows it
+  changes). Every other event (manual runs, tags, schedules, workflow_call from a tag)
+  reports `code=true`. Requires a checkout with full history (fetch-depth: 0).
+
+outputs:
+  code:
+    description: "'true' if anything other than docs/metadata changed"
+    value: ${{ steps.detect.outputs.code }}
+
+runs:
+  using: composite
+  steps:
+    - id: detect
+      shell: bash
+      env:
+        EVENT: ${{ github.event_name }}
+        REF: ${{ github.ref }}
+        BEFORE: ${{ github.event.before }}
+        SHA: ${{ github.sha }}
+      run: |
+        set -euo pipefail
+
+        if [ "$EVENT" = "pull_request" ]; then
+          # The PR checkout is a merge commit; its first parent is the base branch.
+          base=HEAD^1
+          head=HEAD
+        elif [ "$EVENT" = "push" ] && [[ "$REF" == refs/heads/* ]] \
+             && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+          base=$BEFORE
+          head=$SHA
+        else
+          echo "Event '$EVENT' ($REF): running everything."
+          echo "code=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        # --no-renames lists both the old and the new path of a move, so moving a
+        # source file into a docs path cannot hide the deletion.
+        if ! files=$(git diff --name-only --no-renames "$base" "$head"); then
+          echo "Could not diff $base..$head: running everything."
+          echo "code=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        code=false
+        while IFS= read -r f; do
+          [ -z "$f" ] && continue
+          case "$f" in
+            # Code and anything that changes how it is built, tested or shipped.
+            src/* | tests/* | examples/* | scripts/* | .github/actions/* | .github/workflows/* \
+              | Cargo.* | Dockerfile | .dockerignore | server.json) code=true ;;
+            # Documentation and repository metadata: an explicit allow-list.
+            README.md | CHANGELOG.md | SECURITY.md | CLAUDE.md | LICENSE \
+              | .github/*.md | .github/ISSUE_TEMPLATE/* | .github/FUNDING.yml) ;;
+            # Unknown paths (deny.toml, rust-toolchain.toml, new root files, ...) are code.
+            *) code=true ;;
+          esac
+          if [ "$code" = true ]; then
+            echo "Code change: $f"
+            break
+          fi
+        done <<< "$files"
+
+        if [ "$code" = false ]; then
+          echo "Only docs/metadata changed; Rust checks will be skipped:"
+          printf '  %s\n' "$files"
+        fi
+        echo "code=$code" >> "$GITHUB_OUTPUT"
