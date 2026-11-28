@@ -22,7 +22,7 @@ settings they rely on. The workflows never change settings themselves.
 | `workflows/ci.yml` | PR, push to `main`, weekly, manual, `workflow_call` | `Changes`, `Check (os)` x3, `E2E (os)` x3, `MSRV (1.85)`, `Docker image`, `cargo-deny`, **`CI ok`** | `CI ok`: yes |
 | `workflows/test.yml` | PR, push to `main`, manual | `Tests` (`cargo test --locked`) | no (standalone convenience workflow; `ci.yml` remains required) |
 | `workflows/e2e.yml` | PR, push to `main`, manual | `E2E (release binary)` (smoke + e2e) | no (standalone convenience workflow; `ci.yml` remains required) |
-| `workflows/publish.yml` (Release) | tag `v*.*.*` | see "Release process" | n/a |
+| `workflows/publish.yml` (Publish) | tag `v*.*.*` | see "Release process" | n/a |
 | `workflows/codeql.yml` | PR, push to `main`, weekly | `Analyze (rust)`, `Analyze (actions)` | recommended |
 | `workflows/dependency-review.yml` | PR | `Dependency review` | yes |
 | `workflows/pr-title.yml` | PR opened/edited | `PR title` (Conventional Commits) | optional |
@@ -106,7 +106,8 @@ templates, `FUNDING.yml`). Everything else, including every workflow edit, runs 
 
 `webauthn-mcp` is not on crates.io yet, and crates.io cannot configure a trusted publisher for a
 crate that does not exist (if its UI offers a "pending" publisher, that can replace steps 1-2).
-Recommended order, for the first version `X` (check `CHANGELOG.md`; it recommends 0.2.0):
+The first release is prepared as `0.1.0`, matching `Cargo.toml` and `server.json`. Recommended
+order:
 
 1. Locally, with all checks green: `cargo publish` using a token scoped to this crate. Then delete the token.
 2. On crates.io, add the trusted publisher (see settings). Finish the settings below.

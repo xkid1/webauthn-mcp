@@ -2,11 +2,7 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
-
-<!-- Recommended next version: 0.2.0. These changes alter error codes, change defaults and
-     reject input that 0.1.0 accepted, which is a breaking change for a 0.x crate.
-     Version not bumped yet. -->
+## [0.1.0] - 2026-11-28
 
 ### Security
 
@@ -112,8 +108,6 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - **Scripts that read `--help` or `--version` from stderr** must read stdout now.
 - **Docker users:** mount a named volume at `/data` (without one, `--rm` deletes the anonymous volume and its credentials), and don't let two running servers share one volume or credentials file: the store does not lock it.
 - **Before upgrading,** back up the credentials file. A file with more than 10,000 revoked IDs or tombstoned users is refused at startup. After the first write it is version 2. Builds without the revocation list cannot read it, and builds without tombstones drop `tombstonedUserIds` when they next write it.
-
-## [0.1.0] - 2026-11-23
 
 ### Added
 

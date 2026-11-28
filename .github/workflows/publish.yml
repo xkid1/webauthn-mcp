@@ -1,4 +1,4 @@
-name: Release
+name: Publish
 
 # Pushing a vX.Y.Z tag (equal to Cargo.toml and server.json) releases:
 #   - archives for 5 targets + SHA256SUMS + the .crate, all with build-provenance attestations
