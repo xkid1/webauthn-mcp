@@ -3,7 +3,8 @@ name: Publish
 # Pushing a vX.Y.Z tag (equal to Cargo.toml and server.json) releases:
 #   - archives for 5 targets + SHA256SUMS + the .crate, all with build-provenance attestations
 #   - a multi-arch image on GHCR (provenance + SBOM + GitHub attestation)
-#   - the crate on crates.io (trusted publishing, no registry token)
+#   - the crate on crates.io (one-time bootstrap token for the first crate version,
+#     then trusted publishing with no long-lived registry token)
 #   - a GitHub Release whose notes come from .github/release.yml
 #
 # Order, so that nothing becomes public until every build passed and the reviewer approved:
@@ -385,9 +386,9 @@ jobs:
             exit 1
           fi
 
-  # Irreversible, so after the image and the draft release exist. Authenticates to crates.io
-  # over OIDC (trusted publishing); there is no long-lived registry token. The `release`
-  # environment reviewers approve once more here: this is the last point of no return.
+  # Irreversible, so after the image and the draft release exist. For a brand-new crate,
+  # use the one-time CRATES_IO_BOOTSTRAP_TOKEN secret; after that, authenticate over OIDC
+  # (trusted publishing). The `release` environment reviewers approve once more here.
   crates-io:
     name: Publish to crates.io
     needs: [verify, container, github-release]
@@ -405,11 +406,21 @@ jobs:
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
           toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
-      # Read-only registry lookup. Lets a re-run finish after a successful publish, and lets
-      # the owner publish the very first version by hand (trusted publishing needs an
-      # existing crate) and still release it through this workflow.
+      # Trusted publishing can only be configured after the first version exists. Bootstrap
+      # that first version through this same workflow with a temporary, publish-new token.
+      - name: Does the crate exist on crates.io?
+        id: crate
+        run: |
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 \
+            -A 'github-actions-release-check' "https://crates.io/api/v1/crates/webauthn-mcp")
+          case "$code" in
+            200) echo "exists=true" >> "$GITHUB_OUTPUT" ;;
+            404) echo "exists=false" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::crates.io lookup returned HTTP $code"; exit 1 ;;
+          esac
       - name: Is this version already on crates.io?
-        id: exists
+        id: version
+        if: steps.crate.outputs.exists == 'true'
         run: |
           code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 \
             -A 'github-actions-release-check' "https://crates.io/api/v1/crates/webauthn-mcp/${VERSION}")
@@ -418,13 +429,26 @@ jobs:
             404) echo "published=false" >> "$GITHUB_OUTPUT" ;;
             *) echo "::error::crates.io lookup returned HTTP $code"; exit 1 ;;
           esac
+      - name: Require the one-time bootstrap token
+        if: steps.crate.outputs.exists == 'false'
+        env:
+          CRATES_IO_BOOTSTRAP_TOKEN: ${{ secrets.CRATES_IO_BOOTSTRAP_TOKEN }}
+        run: |
+          if [ -z "$CRATES_IO_BOOTSTRAP_TOKEN" ]; then
+            echo "::error::First crates.io publish needs the CRATES_IO_BOOTSTRAP_TOKEN Actions secret (publish-new scope)."
+            exit 1
+          fi
       - id: auth
-        if: steps.exists.outputs.published == 'false'
+        if: steps.crate.outputs.exists == 'true' && steps.version.outputs.published == 'false'
         uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
-      # --no-verify: the verify job already packaged and compiled this exact commit
-      # (`cargo package --locked`), so the build is not repeated here with a live token.
-      - name: Publish
-        if: steps.exists.outputs.published == 'false'
+      # The verify job already packaged and compiled this exact commit (`cargo package --locked`).
+      - name: Bootstrap the first crates.io version
+        if: steps.crate.outputs.exists == 'false'
+        run: cargo publish --locked --no-verify
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_IO_BOOTSTRAP_TOKEN }}
+      - name: Publish through trusted publishing
+        if: steps.crate.outputs.exists == 'true' && steps.version.outputs.published == 'false'
         run: cargo publish --locked --no-verify
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

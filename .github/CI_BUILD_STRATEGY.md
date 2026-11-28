@@ -102,17 +102,24 @@ templates, `FUNDING.yml`). Everything else, including every workflow edit, runs 
 5. **Never re-tag or overwrite a published version; bump instead.** The workflow refuses to touch a
    published release, an existing image tag, or a tag that moved.
 
-### First release (trusted publishing needs an existing crate)
+### First release (automated bootstrap)
 
-`webauthn-mcp` is not on crates.io yet, and crates.io cannot configure a trusted publisher for a
-crate that does not exist (if its UI offers a "pending" publisher, that can replace steps 1-2).
-The first release is prepared as `0.1.0`, matching `Cargo.toml` and `server.json`. Recommended
-order:
+Trusted publishing requires an existing crate, so the first crates.io upload uses a temporary
+API token in the same release workflow. No local `cargo publish` is needed.
 
-1. Locally, with all checks green: `cargo publish` using a token scoped to this crate. Then delete the token.
-2. On crates.io, add the trusted publisher (see settings). Finish the settings below.
-3. Tag `vX` as usual. Everything runs; the crates.io job sees the version exists and skips.
-4. From the next version on, the crates.io publish is fully automated.
+1. Create a crates.io API token with **`publish-new` only** and add it as the repository Actions
+   secret `CRATES_IO_BOOTSTRAP_TOKEN` (Settings -> Secrets and variables -> Actions). Do not use
+   the token that was pasted into chat; revoke that token first and generate a replacement.
+2. Push the version tag (for the initial release, `v0.1.0`). After CI, binary and container
+   checks, the `release` environment approvals allow `publish.yml` to publish the crate and then
+   make the GitHub Release public.
+3. Once the crate exists, configure its crates.io trusted publisher: owner `xkid1`, repository
+   `webauthn-mcp`, workflow `publish.yml`, environment `release`.
+4. Delete the `CRATES_IO_BOOTSTRAP_TOKEN` repository secret. Later tags publish through OIDC
+   trusted publishing without a stored crates.io token.
+
+The workflow detects whether the crate exists. It uses the bootstrap secret only for the first
+crate version, skips an already-published version on retries, and uses OIDC for later versions.
 
 ## Publishing to the MCP registry (manual, not automated)
 
@@ -148,8 +155,10 @@ exist with that label, so this always comes after the release workflow, never be
    tags restricted to tag pattern `v*`**. No secrets belong in it.
 4. **Immutable releases** (Settings -> General -> Releases): enable, so a published release's tag
    and assets can never change.
-5. **crates.io trusted publisher** (crate settings): owner `xkid1`, repository `webauthn-mcp`,
-   workflow `publish.yml`, environment `release`.
+5. **crates.io publishing**: for the first release, add `CRATES_IO_BOOTSTRAP_TOKEN` as a
+   repository Actions secret with `publish-new` scope; after it creates the crate, configure the
+   trusted publisher (owner `xkid1`, repository `webauthn-mcp`, workflow `publish.yml`, environment
+   `release`) and remove the secret.
 6. **GHCR**: after the first push, make the package public and link it to the repository.
 7. **General**: allow auto-merge and squash merging.
 8. **Code security**: private vulnerability reporting, Dependabot alerts, dependency graph, secret

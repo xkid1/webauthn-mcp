@@ -410,10 +410,10 @@ Push a `vX.Y.Z` tag on `main`. `.github/workflows/publish.yml` then:
 2. builds the five release archives, runs the `smoke` suite against each binary, writes `SHA256SUMS` and attests every file (build provenance);
 3. waits for approval by the reviewers of the `release` environment;
 4. pushes the multi-arch image to GHCR by digest, runs `smoke` and `e2e` against that digest, then tags it (with provenance, SBOM and an attestation), and creates a draft GitHub Release;
-5. publishes the crate to crates.io through OIDC trusted publishing, after a second `release` approval. No registry token is stored;
+5. publishes the crate to crates.io after a second `release` approval. The first publish uses the one-time `CRATES_IO_BOOTSTRAP_TOKEN` Actions secret; later publishes use OIDC trusted publishing;
 6. publishes the GitHub Release.
 
-The design and the one-time repository settings (environment, trusted publisher, immutable releases) are in [.github/CI_BUILD_STRATEGY.md](.github/CI_BUILD_STRATEGY.md). To verify a download, see [SECURITY.md](SECURITY.md#verifying-releases).
+The design and the one-time repository settings (including the first-publish token and trusted publisher) are in [.github/CI_BUILD_STRATEGY.md](.github/CI_BUILD_STRATEGY.md). To verify a download, see [SECURITY.md](SECURITY.md#verifying-releases).
 
 ## Community
 
