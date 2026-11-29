@@ -11,6 +11,8 @@
 [![MSRV: 1.85](https://img.shields.io/badge/MSRV-1.85-blue?logo=rust)](Cargo.toml)
 [![WebAuthn Level 3](https://img.shields.io/badge/WebAuthn-Level%203-blue)](https://www.w3.org/TR/webauthn-3/)
 [![Made with Rust](https://img.shields.io/badge/Made%20with-Rust-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/xkid1/webauthn-mcp)
+
 
 A security-first **WebAuthn / passkeys relying party** exposed as a **Model Context Protocol (MCP) server**, written in Rust.
 
