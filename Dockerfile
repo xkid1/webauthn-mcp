@@ -4,7 +4,7 @@
 #   docker buildx imagetools inspect gcr.io/distroless/cc-debian12:nonroot
 # Build and runtime are both Debian 12 (bookworm, glibc 2.36), so the dynamically linked
 # binary runs unchanged in the runtime stage.
-FROM rust:1.100.0-slim-bookworm@sha256:bb875b0f8ce726053e259034848c471840e96bfe591fd52556178ae9a05e6126 AS build
+FROM rust:1.100.1-slim-bookworm@sha256:e7e97f5b70b6b2ddad4aa07a235d2cf56863618ea254483aebf9e93fbac6f3bc AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src
